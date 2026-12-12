@@ -78,7 +78,7 @@ DEPENDENCIES
   ktx!
   minitest (~> 5.0)
   minitest-reporters (~> 1.6)
-  rake (~> 13.0)
+  rake (~> 13.0, >= 0)
   rake-compiler (~> 1.2, >= 0)
   rake-compiler-dock (~> 1.2, >= 0)
   standard (~> 1.35)
