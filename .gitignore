@@ -1,0 +1,31 @@
+# Build artifacts
+tmp/
+*.bundle
+*.so
+*.dylib
+*.dll
+*.lib
+*.a
+*.o
+*.obj
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+
+# Gem
+*.gem
+pkg/
+
+# Bundler
+.bundle/
+vendor/bundle/
+
+# Test
+coverage/
+*.log

@@ -1,0 +1,82 @@
+name: Release Binary Gems
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build_and_publish:
+    name: Build and Publish Binary Gems
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        platform:
+          - x86_64-linux
+          - aarch64-linux
+          - x86_64-darwin
+          - arm64-darwin
+          - x64-mingw-ucrt
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libzstd-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+
+      - name: Build binary gem for ${{ matrix.platform }}
+        uses: rake-compiler/rake-compiler-dock@v1
+        with:
+          platform: ${{ matrix.platform }}
+          command: bundle exec rake native gem
+        env:
+          RUBY_CC_VERSION: 3.2.0
+
+      - name: Upload platform gem
+        uses: actions/upload-artifact@v4
+        with:
+          name: gem-${{ matrix.platform }}
+          path: pkg/*.gem
+          retention-days: 30
+
+  publish:
+    name: Publish to RubyGems
+    needs: build_and_publish
+    runs-on: ubuntu-latest
+    if: env.GEM_HOST_API_KEY != ''
+    steps:
+      - name: Download all platform gems
+        uses: actions/download-artifact@v4
+        with:
+          path: pkg
+          pattern: gem-*
+          merge-multiple: true
+
+      - name: List downloaded gems
+        run: ls -la pkg/
+
+      - name: Publish to RubyGems
+        run: |
+          for gem in pkg/*.gem; do
+            gem push "$gem" --host https://rubygems.org --key github
+          done
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+
+      - name: Update release with gems
+        uses: softprops/action-gh-release@v1
+        with:
+          files: pkg/*.gem
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
