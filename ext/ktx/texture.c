@@ -333,7 +333,7 @@ VALUE ktx_texture_open(int argc, VALUE *argv, VALUE klass) {
     wrapper->tex = tex;
 
     if (block) {
-        return rb_ensure(rb_yield, result, (VALUE (*)(ANYARGS))ktx_texture_close, result);
+        return rb_ensure(rb_yield, result, ktx_texture_close, result);
     }
 
     return result;
