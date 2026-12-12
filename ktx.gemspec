@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
 
   spec.summary       = "Ruby bindings for the Khronos libktx library"
   spec.description   = "High-performance, memory-safe Ruby gem wrapping the Khronos libktx C library for KTX texture format support."
-  spec.homepage      = "https://github.com/khronosgroup/ktx-ruby"
+  spec.homepage      = "https://github.com/buildose/ktx-ruby"
   spec.license       = "Apache-2.0"
   spec.required_ruby_version = ">= 3.2.0"
 
@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
     "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md",
     "bug_tracker_uri" => "#{spec.homepage}/issues",
     "documentation_uri" => "https://www.rubydoc.info/gems/ktx",
-    "funding_uri" => "https://github.com/sponsors/khronosgroup"
+    "funding_uri" => "https://github.com/sponsors/buildose"
   }
 
   # Files

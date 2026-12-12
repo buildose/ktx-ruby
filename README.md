@@ -1,7 +1,7 @@
 # ktx
 
 [![Gem Version](https://badge.fury.io/rb/ktx.svg)](https://badge.fury.io/rb/ktx)
-[![Build Status](https://github.com/khronosgroup/ktx-ruby/workflows/CI/badge.svg)](https://github.com/khronosgroup/ktx-ruby/actions)
+[![Build Status](https://github.com/buildose/ktx-ruby/workflows/CI/badge.svg)](https://github.com/buildose/ktx-ruby/actions)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE.md)
 
 Ruby bindings for the [Khronos libktx](https://github.com/KhronosGroup/KTX-Software) library, providing high-performance, memory-safe access to the KTX texture format.
@@ -220,7 +220,7 @@ end
 
 ```bash
 # Clone with submodules
-git clone --recursive https://github.com/khronosgroup/ktx-ruby.git
+git clone --recursive https://github.com/buildose/ktx-ruby.git
 cd ktx-ruby
 
 # Install dependencies
