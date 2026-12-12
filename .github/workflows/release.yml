@@ -27,7 +27,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2'
+          ruby-version: '4.0'
           bundler-cache: true
 
       - name: Install build dependencies
@@ -41,7 +41,7 @@ jobs:
           platform: ${{ matrix.platform }}
           command: bundle exec rake native gem
         env:
-          RUBY_CC_VERSION: 3.2.0
+          RUBY_CC_VERSION: 4.0.0
 
       - name: Upload platform gem
         uses: actions/upload-artifact@v4

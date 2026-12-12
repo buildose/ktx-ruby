@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description   = "High-performance, memory-safe Ruby gem wrapping the Khronos libktx C library for KTX texture format support."
   spec.homepage      = "https://github.com/buildose/ktx-ruby"
   spec.license       = "Apache-2.0"
-  spec.required_ruby_version = ">= 3.2.0"
+  spec.required_ruby_version = ">= 4.0.0"
 
   spec.metadata = {
     "homepage_uri" => spec.homepage,
@@ -39,9 +39,7 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "rake-compiler-dock", "~> 1.2"
   spec.add_development_dependency "minitest", "~> 5.0"
   spec.add_development_dependency "minitest-reporters", "~> 1.6"
-  # standard 1.35+ depends on parallel 2.3+ which requires Ruby >= 3.3
-  # Pin to 1.34.0 which works with Ruby 3.2+
-  spec.add_development_dependency "standard", "~> 1.34.0"
+  spec.add_development_dependency "standard", "~> 1.35"
 
   # Platform-specific binaries will be added by rake-compiler-dock
   spec.platform = Gem::Platform::RUBY
