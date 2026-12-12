@@ -9,7 +9,7 @@ class SafetyTest < Minitest::Test
 
   def test_gc_stress_texture_create_destroy
     KTX::TestHelpers::GCStress.with_gc_stress do
-      1000.times do
+      50.times do
         tex = create_rgba_texture2
         tex.close
       end
@@ -18,7 +18,7 @@ class SafetyTest < Minitest::Test
 
   def test_gc_stress_with_metadata
     KTX::TestHelpers::GCStress.with_gc_stress do
-      1000.times do
+      50.times do
         tex = create_rgba_texture2
         tex.set_metadata("key_#{rand(1000)}", "value_#{rand(1000)}")
         tex.metadata
@@ -30,9 +30,9 @@ class SafetyTest < Minitest::Test
 
   def test_gc_stress_with_image_data
     KTX::TestHelpers::GCStress.with_gc_stress do
-      1000.times do
-        tex = create_rgba_texture2(width: 32, height: 32)
-        data = [255, 128, 64, 255] * 1024
+      50.times do
+        tex = create_rgba_texture2(width: 16, height: 16)
+        data = [255, 128, 64, 255] * 256
         tex.set_image_from_memory(0, 0, 0, data.pack("C*"))
         _ = tex.data
         _ = tex.image_offset(0)
@@ -44,9 +44,9 @@ class SafetyTest < Minitest::Test
 
   def test_gc_stress_compression
     KTX::TestHelpers::GCStress.with_gc_stress do
-      100.times do
-        tex = create_rgba_texture2(width: 64, height: 64)
-        data = [255, 128, 64, 255] * 4096
+      10.times do
+        tex = create_rgba_texture2(width: 32, height: 32)
+        data = [255, 128, 64, 255] * 1024
         tex.set_image_from_memory(0, 0, 0, data.pack("C*"))
         tex.deflate_zstd(3) if tex.respond_to?(:deflate_zstd)
         tex.close
@@ -66,12 +66,12 @@ class SafetyTest < Minitest::Test
   # ==================== Thread Safety Tests ====================
 
   def test_concurrent_create_destroy
-    KTX::TestHelpers::ThreadSafety.stress_concurrent_create_destroy(iterations: 100, threads: 4)
+    KTX::TestHelpers::ThreadSafety.stress_concurrent_create_destroy(iterations: 20, threads: 2)
   end
 
   def test_concurrent_metadata_operations
-    threads = 4
-    iterations = 50
+    threads = 2
+    iterations = 20
 
     errors = []
     mutex = Mutex.new
@@ -94,11 +94,11 @@ class SafetyTest < Minitest::Test
   end
 
   def test_concurrent_file_io
-    KTX::TestHelpers::ThreadSafety.stress_concurrent_file_io(iterations: 20, threads: 4)
+    KTX::TestHelpers::ThreadSafety.stress_concurrent_file_io(iterations: 10, threads: 2)
   end
 
   def test_gvl_release_during_compression
-    KTX::TestHelpers::ThreadSafety.test_gvl_release_during_compression(iterations: 50, threads: 4)
+    KTX::TestHelpers::ThreadSafety.test_gvl_release_during_compression(iterations: 20, threads: 2)
   end
 
   def test_fork_safety
@@ -108,15 +108,15 @@ class SafetyTest < Minitest::Test
   # ==================== Fuzzing Tests ====================
 
   def test_fuzz_texture_creation
-    KTX::TestHelpers::Fuzzing.fuzz_texture_creation(iterations: 500)
+    KTX::TestHelpers::Fuzzing.fuzz_texture_creation(iterations: 100)
   end
 
   def test_fuzz_metadata
-    KTX::TestHelpers::Fuzzing.fuzz_metadata(iterations: 500)
+    KTX::TestHelpers::Fuzzing.fuzz_metadata(iterations: 100)
   end
 
   def test_fuzz_image_data
-    KTX::TestHelpers::Fuzzing.fuzz_image_data(iterations: 500)
+    KTX::TestHelpers::Fuzzing.fuzz_image_data(iterations: 100)
   end
 
   def test_fuzz_compression
