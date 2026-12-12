@@ -5,6 +5,9 @@ require "fileutils"
 # Load the gem
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "ktx"
+require_relative "test_helpers/gc_stress"
+require_relative "test_helpers/thread_safety"
+require_relative "test_helpers/fuzzing"
 
 module KTXTestHelper
   def create_rgba_texture2(**opts)

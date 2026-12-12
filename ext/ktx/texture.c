@@ -435,7 +435,9 @@ VALUE ktx_texture_metadata(VALUE self) {
         ktxHashListEntry_GetValue(entry, &value_len, &value);
         /* key_len includes null terminator, exclude it */
         if (key_len > 0) key_len--;
-        rb_hash_aset(hash, rb_str_new(key, key_len), rb_str_new((const char *)value, value_len));
+        VALUE rb_key = rb_utf8_str_new(key, key_len);
+        VALUE rb_value = rb_utf8_str_new((const char *)value, value_len);
+        rb_hash_aset(hash, rb_key, rb_value);
         entry = ktxHashList_Next(entry);
     }
 

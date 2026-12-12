@@ -62,6 +62,13 @@ else
   have_library("stdc++") || have_library("c++")
 end
 
+# Sanitizer flags (enabled via KTX_SANITIZE=1 env var)
+if ENV["KTX_SANITIZE"]
+  $CFLAGS << " -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+  $LDFLAGS << " -fsanitize=address,undefined"
+  $CFLAGS << " -fno-optimize-sibling-calls"
+end
+
 $CFLAGS << " -Wall -Wextra -Wno-unused-parameter"
 
 # Add all C source files in ext/ktx/
