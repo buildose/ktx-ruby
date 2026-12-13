@@ -6,6 +6,7 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 env:
   BUNDLE_WITHOUT: ""
@@ -15,6 +16,7 @@ jobs:
     name: Test on Ruby ${{ matrix.ruby }} (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         ruby: ['4.0']
         os: [ubuntu-latest, macos-latest]
@@ -57,42 +59,37 @@ jobs:
   build_bins:
     name: Build Binary Gems
     needs: test
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
-        platform:
-          - x86_64-linux
-          - aarch64-linux
-          - x86_64-darwin
-          - arm64-darwin
-          - x64-mingw-ucrt
+        include:
+          - docker_platform: x86_64-linux
+            rake_platform: x86_64-linux
+          - docker_platform: aarch64-linux
+            rake_platform: aarch64-linux
+          - docker_platform: x86_64-darwin
+            rake_platform: x86_64-darwin
+          - docker_platform: arm64-darwin
+            rake_platform: arm64-darwin
+          - docker_platform: x64-mingw-ucrt
+            rake_platform: x64-mingw-ucrt
+    container:
+      image: ghcr.io/rake-compiler/rake-compiler-dock-image:1.12.0-mri-${{ matrix.docker_platform }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '4.0'
-          bundler-cache: true
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake pkg-config libzstd-dev gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
-
-      - name: Build binary gem for ${{ matrix.platform }}
-        uses: rake-compiler/rake-compiler-dock@v1
-        with:
-          platform: ${{ matrix.platform }}
-          command: bundle exec rake native gem
+      - name: Build binary gem
+        run: bash -l -c "bundle install && bundle exec rake native:${{ matrix.rake_platform }} gem"
         env:
-          RUBY_CC_VERSION: 4.0.0
+          RUBY_CC_VERSION: 3.4.1
+          RBENV_VERSION: 3.4.1
 
       - name: Upload platform gem
         uses: actions/upload-artifact@v4
@@ -104,10 +101,11 @@ jobs:
   release:
     name: Create Release
     needs: build_bins
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     steps:
       - name: Download all platform gems
         uses: actions/download-artifact@v4
@@ -128,8 +126,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to RubyGems
-        if: env.GEM_HOST_API_KEY != ''
         run: |
-          gem push pkg/*.gem --host https://rubygems.org --key github
-        env:
-          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
+          for gem in pkg/*.gem; do
+            gem push "$gem" --host https://rubygems.org
+          done

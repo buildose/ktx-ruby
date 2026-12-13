@@ -45,7 +45,8 @@ else
     "-DKTX_FEATURE_LOADTEST_APPS=OFF",
     "-DKTX_FEATURE_DOC=OFF",
     "-DKTX_FEATURE_GL_UPLOAD=OFF",
-    "-DKTX_FEATURE_VK_UPLOAD=OFF"
+    "-DKTX_FEATURE_VK_UPLOAD=OFF",
+    "-DBASISU_SUPPORT_SSE=OFF"
   ]
 
   system(cmake, *cmake_args) or abort("CMake configuration for libktx failed")
