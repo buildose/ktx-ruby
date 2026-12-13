@@ -85,6 +85,7 @@ jobs:
           bundler-cache: true
 
       - name: Build binary gem for ${{ matrix.platform }}
+        id: cross-gem
         uses: oxidize-rb/cross-gem@v1
         with:
           platform: ${{ matrix.platform }}
@@ -97,7 +98,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gem-${{ matrix.platform }}
-          path: pkg/*.gem
+          path: ${{ steps.cross-gem.outputs.gem-path }}
           retention-days: 30
 
   release:
